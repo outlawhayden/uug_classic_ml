@@ -1,26 +1,13 @@
 FROM continuumio/miniconda3:latest
 
 RUN apt-get update && apt-get install -y \
-        build-essential \
-        cmake \
-        ffmpeg \
-        git \
-        libboost-all-dev \
-        libjpeg-dev \
-        libpq-dev \
-        libsdl2-dev swig \
+        protobuf-compiler \
         sudo \
-        unzip \
-        xorg-dev \
-        xvfb \
-        zip \
-        zlib1g-dev \
     && apt clean \
     && rm -rf /var/lib/apt/lists/*
 
 COPY environment.yml /tmp/
-RUN printf "\n    - pyvirtualdisplay" >> /tmp/environment.yml \
-    && conda env create -f /tmp/environment.yml \
+RUN conda env create -f /tmp/environment.yml \
     && conda clean -afy \
     && find /opt/conda/ -follow -type f -name '*.a' -delete \
     && find /opt/conda/ -follow -type f -name '*.pyc' -delete \
@@ -31,7 +18,7 @@ ARG username
 ARG userid
 
 ARG home=/home/${username}
-ARG workdir=${home}/handson-ml2
+ARG workdir=${home}/handson-ml3
 
 RUN adduser ${username} --uid ${userid} --gecos '' --disabled-password \
     && echo "${username} ALL=(root) NOPASSWD:ALL" > /etc/sudoers.d/${username} \
@@ -43,11 +30,11 @@ RUN chown ${username}:${username} ${workdir}
 USER ${username}
 WORKDIR ${workdir}
 
-ENV PATH /opt/conda/envs/tf2/bin:$PATH
+ENV PATH /opt/conda/envs/homl3/bin:$PATH
 
 # The config below enables diffing notebooks with nbdiff (and nbdiff support
 # in git diff command) after connecting to the container by "make exec" (or
-# "docker-compose exec handson-ml2 bash")
+# "docker-compose exec handson-ml3 bash")
 #       You may also try running:
 #         nbdiff NOTEBOOK_NAME.ipynb
 #       to get nbdiff between checkpointed version and current version of the
